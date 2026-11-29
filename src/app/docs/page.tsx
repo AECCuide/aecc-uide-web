@@ -434,7 +434,7 @@ const DocsPage = () => {
 								}}
 							/>
 
-							<div className="grid gap-3 md:grid-cols-2">
+							<div className="grid gap-2 md:grid-cols-2">
 								<Button
 									onClick={() => {
 										console.log('Demo: ver grupos');

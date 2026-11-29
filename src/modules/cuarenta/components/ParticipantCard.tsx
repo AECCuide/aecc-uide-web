@@ -213,7 +213,7 @@ export default function ParticipantCard({
 	onErrorsChange,
 	externalErrors = {},
 }: ParticipantCardProps) {
-	const pairNumber = index + 1;
+	const participantNumber = index + 1;
 	const [localErrors, setLocalErrors] = useState<ParticipantErrors>({});
 
 	const errors = { ...localErrors, ...externalErrors };
@@ -256,6 +256,11 @@ export default function ParticipantCard({
 	return (
 		<FormField>
 			<div className="space-y-5">
+				<span
+					className={`block text-xs font-medium ${StylesTextForms.textSecondary}`}
+				>
+					Participante {String(participantNumber)}
+				</span>
 				<div className="flex flex-col sm:flex-row items-start gap-5 sm:gap-4">
 					<InputField
 						icon={Users}
@@ -263,7 +268,7 @@ export default function ParticipantCard({
 						onChange={(value) => {
 							handleFieldChange('name', value);
 						}}
-						placeholder={`Nombre de la pareja ${String(pairNumber)}`}
+						placeholder="Nombre (Ej: Juan Pérez)"
 						error={errors.name}
 					/>
 					<InputField
@@ -272,7 +277,7 @@ export default function ParticipantCard({
 						onChange={(value) => {
 							handleFieldChange('phone', value);
 						}}
-						placeholder="Celular"
+						placeholder="Celular (Ej: 0987654321)"
 						type="tel"
 						error={errors.phone}
 					/>
@@ -286,7 +291,7 @@ export default function ParticipantCard({
 					<Dropdown
 						options={COURSES}
 						value={participant.course}
-						placeholder={`Curso de la pareja ${String(pairNumber)}`}
+						placeholder="Curso (Ej: 3ro A)"
 						isOpen={isDropdownOpen}
 						onToggle={onDropdownToggle}
 						error={errors.course}

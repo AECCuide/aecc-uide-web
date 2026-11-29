@@ -26,7 +26,6 @@ export default function CuarentaPage() {
 			<header
 				className={`flex items-center justify-between border-b border-(--text-color)/15 px-5 py-3 ${HAIRLINE}`}
 			>
-				<span className="text-(--text-color-secondary)">Menú</span>
 				<span className={`${DISPLAY} tracking-[0.3em] normal-case`}>
 					Cuarenta
 				</span>
@@ -108,7 +107,7 @@ export default function CuarentaPage() {
 					href="/cuarenta/forms"
 					className="rounded-full bg-(--text-color) px-5 py-2.5 text-(--background) transition-opacity hover:opacity-85"
 				>
-					Registrar pareja
+					Registrar equipo
 				</Link>
 			</footer>
 		</div>
