@@ -16,13 +16,15 @@ import {
 
 // --- Constants ---
 const PAYMENT_METHODS = ['Efectivo', 'Transferencia'];
-const CARRERAS = ['Sistemas', 'Mecatrónica'];
+// Solo Sistemas participa en esta edicion. Si vuelve a abrirse a otra
+// carrera, agregala aca y el selector se reactiva solo.
+const CARRERAS = ['Sistemas'];
 
-// Slots fijos de participantes: la pareja siempre son 2 y no se reordena,
+// Slots fijos de participantes: el equipo siempre son 2 y no se reordena,
 // por eso cada posición tiene un id estable en lugar de usar el índice.
 const PARTICIPANT_SLOTS = [
-	{ id: 'pareja-1', position: 0 },
-	{ id: 'pareja-2', position: 1 },
+	{ id: 'participante-1', position: 0 },
+	{ id: 'participante-2', position: 1 },
 ] as const;
 
 // --- Types ---
@@ -224,9 +226,13 @@ export default function TeamRegistration() {
 								: 'text-(--text-color-placeholder)'
 						}`}
 					/>
-					{state.errors.teamName && state.touched && (
+					{state.errors.teamName && state.touched ? (
 						<p className="text-(--text-color-error) text-sm mt-2 px-1">
 							{state.errors.teamName}
+						</p>
+					) : (
+						<p className="text-(--text-color-muted) text-xs mt-2 px-1">
+							Ej: Los Ases · máx. 12 caracteres
 						</p>
 					)}
 				</div>
@@ -274,7 +280,7 @@ export default function TeamRegistration() {
 					{/* Participants */}
 					<div>
 						<h3 className="text-(--text-color-secondary) text-xs font-medium mb-3 px-1 transition-colors">
-							Participantes
+							Participantes del equipo
 						</h3>
 						<div className="space-y-2">
 							{PARTICIPANT_SLOTS.map(({ id, position }) => (
@@ -321,37 +327,45 @@ export default function TeamRegistration() {
 										</span>
 									</div>
 									<div className="relative">
-										<button
-											type="button"
-											onClick={() => {
-												dispatch({
-													type: 'TOGGLE_DROPDOWN',
-													payload: 'carrera',
-												});
-											}}
-											className="flex items-center gap-2 text-(--text-color-secondary) text-sm transition-colors hover:text-(--text-color)"
-										>
-											<span>{state.carrera}</span>
-											<ChevronDown className="w-4 h-4" />
-										</button>
-										{state.activeDropdown === 'carrera' && (
-											<div className="absolute right-0 top-full mt-2 bg-white dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 rounded shadow-lg overflow-hidden z-10 min-w-[140px] transition-colors">
-												{CARRERAS.map((carrera) => (
-													<button
-														type="button"
-														key={carrera}
-														onClick={() => {
-															dispatch({
-																type: 'SET_CARRERA',
-																payload: carrera,
-															});
-														}}
-														className="w-full px-4 py-2.5 text-left text-(--text-color) text-sm hover:bg-(--hover-yellow) dark:hover:bg-(--hover-gray) transition-colors"
-													>
-														{carrera}
-													</button>
-												))}
-											</div>
+										{CARRERAS.length > 1 ? (
+											<>
+												<button
+													type="button"
+													onClick={() => {
+														dispatch({
+															type: 'TOGGLE_DROPDOWN',
+															payload: 'carrera',
+														});
+													}}
+													className="flex items-center gap-2 text-(--text-color-secondary) text-sm transition-colors hover:text-(--text-color)"
+												>
+													<span>{state.carrera}</span>
+													<ChevronDown className="w-4 h-4" />
+												</button>
+												{state.activeDropdown === 'carrera' && (
+													<div className="absolute right-0 top-full mt-2 bg-white dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 rounded shadow-lg overflow-hidden z-10 min-w-[140px] transition-colors">
+														{CARRERAS.map((carrera) => (
+															<button
+																type="button"
+																key={carrera}
+																onClick={() => {
+																	dispatch({
+																		type: 'SET_CARRERA',
+																		payload: carrera,
+																	});
+																}}
+																className="w-full px-4 py-2.5 text-left text-(--text-color) text-sm hover:bg-(--hover-yellow) dark:hover:bg-(--hover-gray) transition-colors"
+															>
+																{carrera}
+															</button>
+														))}
+													</div>
+												)}
+											</>
+										) : (
+											<span className="text-(--text-color-secondary) text-sm transition-colors">
+												{state.carrera}
+											</span>
 										)}
 									</div>
 								</div>
@@ -403,6 +417,15 @@ export default function TeamRegistration() {
 						</div>
 					</div>
 
+					{/* Submit Button */}
+					<SubmitButton
+						validateForm={validateForm}
+						getRegistrationData={getRegistrationData}
+						redirectUrl="/cuarenta/groups"
+					>
+						Registrar equipo
+					</SubmitButton>
+
 					{/* Ir a ver los equipos (sin lógica de envío) */}
 					<Button
 						onClick={() => {
@@ -412,15 +435,6 @@ export default function TeamRegistration() {
 					>
 						Ver grupos
 					</Button>
-
-					{/* Submit Button */}
-					<SubmitButton
-						validateForm={validateForm}
-						getRegistrationData={getRegistrationData}
-						redirectUrl="/cuarenta/groups"
-					>
-						Registrar equipo
-					</SubmitButton>
 				</div>
 			</div>
 		</div>

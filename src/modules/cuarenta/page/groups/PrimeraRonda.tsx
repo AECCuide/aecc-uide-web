@@ -57,10 +57,9 @@ function TournamentBracket() {
 			<div className="max-w-7xl mx-auto">
 				{/* Header */}
 				<div className="mb-12 border-b-4 border-(--text-color) pb-6">
-					<h1 className="text-4xl md:text-6xl font-black text-(--text-color) uppercase tracking-tight leading-none mb-2">
-						ENFRENT
-						<br />
-						AMIENTOS
+					<h1 className="text-2xl sm:text-4xl md:text-6xl font-black text-(--text-color) uppercase tracking-tight leading-none mb-2 break-words">
+						<span className="md:block">ENFRENT</span>
+						<span className="md:block">AMIENTOS</span>
 					</h1>
 					<div className="pt-5 flex gap-4 text-xs font-mono uppercase tracking-widest text-(--text-color-secondary)">
 						<span className="bg-(--text-color) text-background px-2 py-1">

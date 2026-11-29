@@ -6,7 +6,7 @@ export const participantSchema = z.object({
 	name: z
 		.string()
 		.min(1, 'El nombre es requerido')
-		.max(25, 'El nombre de la pareja no debe exceder los 25 caracteres'),
+		.max(25, 'El nombre del participante no debe exceder los 25 caracteres'),
 	phone: z
 		.string()
 		.min(1, 'El celular es requerido')

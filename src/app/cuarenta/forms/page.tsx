@@ -4,8 +4,8 @@ import { SHIFTS, TOURNAMENT } from '@/modules/cuarenta/config/tournament';
 import TeamRegistration from '@/modules/cuarenta/page/forms';
 
 export const metadata: Metadata = buildMetadata({
-	title: 'Registro de parejas',
-	description: `Inscribe tu pareja al ${TOURNAMENT.name} del ${TOURNAMENT.dateLabel}. Elige turno: ${SHIFTS.map(
+	title: 'Registro de equipos',
+	description: `Inscribe tu equipo al ${TOURNAMENT.name} del ${TOURNAMENT.dateLabel}. Elige turno: ${SHIFTS.map(
 		(shift) => `${shift.label} ${shift.time}`
 	).join(
 		' o '
