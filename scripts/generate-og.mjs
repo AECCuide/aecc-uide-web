@@ -9,7 +9,7 @@
  *   node scripts/generate-og.mjs
  */
 
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 
 const W = 1200;
@@ -51,7 +51,7 @@ function medallion(cx, cy, r) {
 		<circle cx="${cx}" cy="${cy}" r="${r * 0.07}" fill="${GOLD}"/>`;
 }
 
-function card({ eyebrow, title, highlight, lines }) {
+function card({ eyebrow, title, highlight, lines, medallion: withMedallion = true }) {
 	const titleLines = title
 		.map(
 			(line, i) =>
@@ -74,7 +74,7 @@ function card({ eyebrow, title, highlight, lines }) {
 	return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 		<rect width="${W}" height="${H}" fill="${BG}"/>
 		<rect x="22" y="22" width="${W - 44}" height="${H - 44}" rx="10" fill="none" stroke="${GOLD}" stroke-opacity="0.38" stroke-width="2"/>
-		${medallion(975, 315, 215)}
+		${withMedallion ? medallion(975, 315, 215) : ''}
 		<text x="78" y="128" font-family="${SERIF}" font-size="26" letter-spacing="7" fill="${GOLD}">${eyebrow}</text>
 		${titleLines}
 		<text x="78" y="${highlightY}" font-family="${SERIF}" font-size="42" fill="${GOLD}">${highlight}</text>
@@ -102,12 +102,58 @@ const images = [
 			title: ['Asociación de', 'Estudiantes'],
 			highlight: 'Ciencias de la Computación',
 			lines: ['Universidad Internacional del Ecuador · Quito'],
+			// El as de oros es del torneo; la portada de la asociacion lleva
+			// el imagotipo del mapache.
+			medallion: false,
 		}),
+		// Se parte de iconAeccLight.svg porque es la variante con los lentes
+		// amarillos de la marca; iconAeccDark.svg los tiene morados. El
+		// cuerpo se invierte a blanco para que lea sobre el lienzo #121212.
+		emblem: {
+			file: 'public/iconAeccLight.svg',
+			size: 400,
+			left: 775,
+			top: 115,
+			recolor: {
+				'#1a1a1a': '#ffffff',
+				'#a9f6f3': '#ffffff',
+			},
+		},
 	},
 ];
 
-for (const { file, svg } of images) {
-	const png = await sharp(Buffer.from(svg)).png({ quality: 90 }).toBuffer();
+for (const { file, svg, emblem } of images) {
+	let canvas = sharp(Buffer.from(svg));
+
+	if (emblem) {
+		// sharp no compone un SVG sobre otro SVG: hay que rasterizar el
+		// imagotipo aparte y pegarlo sobre el PNG ya generado.
+		let markup = readFileSync(emblem.file, 'utf8');
+
+		// librsvg (el rasterizador de sharp) resuelve mal `mix-blend-mode`
+		// sobre fondo transparente y tiñe de azul el brillo de los lentes.
+		// Sin la mezcla, el reflejo queda blanco plano, que es como se ve en
+		// el navegador y basta a este tamaño.
+		markup = markup.replaceAll('mix-blend-mode:hard-light;', '');
+
+		for (const [from, to] of Object.entries(emblem.recolor ?? {})) {
+			markup = markup.replaceAll(from, to);
+		}
+
+		const badge = await sharp(Buffer.from(markup))
+			.resize(emblem.size, emblem.size, {
+				fit: 'contain',
+				background: { r: 0, g: 0, b: 0, alpha: 0 },
+			})
+			.png()
+			.toBuffer();
+
+		canvas = sharp(await canvas.png().toBuffer()).composite([
+			{ input: badge, left: emblem.left, top: emblem.top },
+		]);
+	}
+
+	const png = await canvas.png({ quality: 90 }).toBuffer();
 	writeFileSync(file, png);
 	console.log(`${file}  ${(png.length / 1024).toFixed(0)} KB`);
 }
